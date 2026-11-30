@@ -52,6 +52,15 @@ QWEN_VL_API_URL = os.getenv("QWEN_VL_API_URL", "").strip()
 QWEN_VL_API_KEY = os.getenv("QWEN_VL_API_KEY", "").strip()
 QWEN_VL_MODEL = os.getenv("QWEN_VL_MODEL", "Qwen/Qwen2.5-VL-7B-Instruct").strip()
 QWEN_VL_TIMEOUT = _env_int("QWEN_VL_TIMEOUT", 120)
+# Whether the reasoning model accepts images: auto | true | false.
+# auto = false for known text-only models (e.g. gpt-oss), true otherwise.
+_vision_env = os.getenv("LLM_VISION", "auto").strip().lower()
+if _vision_env in {"true", "1", "yes"}:
+    LLM_VISION = True
+elif _vision_env in {"false", "0", "no"}:
+    LLM_VISION = False
+else:
+    LLM_VISION = not any(t in QWEN_VL_MODEL.lower() for t in ("gpt-oss", "llama-3.1", "llama-3.3", "deepseek-r1"))
 
 YOLO_WEIGHTS_PATH = os.getenv("YOLO_WEIGHTS_PATH", "").strip()
 SAM2_CHECKPOINT_PATH = os.getenv("SAM2_CHECKPOINT_PATH", "").strip()
